@@ -1,48 +1,44 @@
 # outbox-idempotency
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/Trysac/sk043-outbox-idempotency/actions/workflows/ci.yml/badge.svg)](https://github.com/Trysac/sk043-outbox-idempotency/actions/workflows/ci.yml)
-
-Review messaging code and config for the transactional outbox, idempotent consumers, retries, DLQ and offset commits (Kafka and similar). Works on Kotlin/Java sources and properties files
-
-## Problem
-
-Describe in two or three sentences the concrete problem this utility solves, who hits it, and what
-they do today without it. Replace this paragraph when the first real feature lands.
+Teams publishing and consuming events using brokers like Kafka or RabbitMQ often encounter issues with double-sending, lost messages, and unmanaged retries. This tool provides static analysis for Kotlin/Java source code and configuration files to ensure adherence to messaging reliability patterns including the transactional outbox, idempotent consumers, retries, DLQ routing, and safe offset commits.
 
 ## Install
 
-Maven coordinates `io.github.trysac:outbox-idempotency`. Until it is published to Maven Central, build
-it from a release tag through JitPack (`https://jitpack.io`), then
-declare in `build.gradle.kts`:
+The utility is built and tested using the Gradle wrapper:
 
-```kotlin
-dependencies {
-    implementation("io.github.trysac:outbox-idempotency:0.1.0")
-}
+```bash
+./gradlew build test
 ```
-
-Requires Java 21 or newer. No dependencies outside the Kotlin standard library.
 
 ## Usage
 
+Analyze a project directory directly from the JVM:
+
 ```kotlin
-import io.github.trysac.outbox_idempotency.Text
+import io.github.trysac.outbox_idempotency.CliRunner
 
-// normalize trims surrounding whitespace and lower-cases the text.
-val name = Text.normalize("  Hello World ") // "hello world"
-
-// Blank input is rejected explicitly instead of returning an empty string.
-Text.normalize("   ") // throws BlankInputException ("input is blank")
+fun main() {
+    val args = arrayOf("check", "./src", "--broker", "kafka", "--format", "json")
+    val result = CliRunner.run(args)
+    println(result.stdout)
+}
 ```
 
-## Documentation
+## Exit codes
 
-- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/)
-- [Testing](docs/TESTING.md) and [security](docs/SECURITY.md)
-- [Project record](docs/PROJECT.md) and [stack](docs/STACK.md)
-- [Changelog](CHANGELOG.md) and [contributing guide](CONTRIBUTING.md)
+- `0`: Success (No messaging reliability issues detected).
+- `1`: Findings reported (Messaging reliability issues detected).
+- `2`: Usage error (Invalid arguments, missing paths, or configuration errors).
 
-## License
+## Public API Summary
 
-[MIT](LICENSE) (c) 2026 Miguel Gomez
+- `CliRunner`: CLI argument parsing and process execution.
+- `OutboxAnalyzer`: Filesystem scanner that enforces safety limits.
+- `RuleDetectors`: Detection logic for messaging rules SK043-R01 through SK043-R07.
+- `ReportFormatter`: Generates deterministic JSON or Markdown reports.
+
+## Why not rely on general-purpose linters?
+
+General linters lack the specific domain logic to verify transactional outbox implementation details, such as the relationship between database writes and broker sends, or the nuances of Kafka producer idempotent configurations.
+
+See [docs/SECURITY.md](docs/SECURITY.md) for the threat model.

@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Added `outbox-idempotency` static analyzer, CLI (`--format json|md`, `--broker kafka|rabbit|generic`), rules `SK043-R01`..`SK043-R07`, documentation, and Lite/Pro agent skill packs.
 - Initial project structure from the factory utility template.

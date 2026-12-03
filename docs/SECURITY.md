@@ -1,26 +1,11 @@
-# Security notes
+# Security & Threat Model
 
-## Threat model
+## Defended
 
-`io.github.trysac:outbox-idempotency` is a pure library without I/O. The main risks are:
+- **Resource Exhaustion**: The scanner enforces strict limits to prevent memory or disk exhaustion when analyzing large trees: `MAX_FILE_SIZE_BYTES` (1,048,576), `MAX_DIRECTORY_DEPTH` (32), and `MAX_FILES_SCANNED` (5,000).
+- **Injection/Execution**: Analyzed repositories are processed strictly as UTF-8 text. No external tools, build scripts, reflection, or network calls are invoked. The analysis engine does not execute the analyzed source code.
+- **Diagnostic Information**: The `OutboxIdempotencyException` mechanism automatically truncates all error messages to a maximum of 200 characters to prevent log injection or uncontrolled output size.
 
-- **Supply chain**: a compromised dependency, Gradle plugin or CI action. Mitigation: standard
-  library only, every plugin and dependency pinned to an exact version in `build.gradle.kts`,
-  every resolved configuration locked in `gradle.lockfile`, the Gradle distribution pinned by its
-  SHA-256, OSV-Scanner over the locked library dependencies and over the whole lockfile in the
-  gates, Dependabot weekly updates, actions pinned by commit SHA, minimal workflow permissions.
-- **Leaked secrets**: tokens committed by mistake. Mitigation: `gitleaks` runs in the local gates
-  and in CI; `.env` files are git-ignored.
-- **Insecure code**: command injection, unsafe deserialization, disabled TLS verification.
-  Mitigation: detekt and the Kotlin compiler with warnings as errors, and the factory's Semgrep
-  rules (`.semgrep/factory-rules.yml`, `nosemgrep` ignored); fix the code instead of silencing it.
-- **Untrusted input**: callers may pass hostile strings. Mitigation: validate input and throw
-  explicit, documented exceptions; never deserialize untrusted bytes with `ObjectInputStream`;
-  never start a shell with untrusted data.
+## Not defended
 
-## Publishing
-
-Releases are git tags; publishing to Maven Central needs a namespace account and a signing key,
-which are never stored in the repository.
-
-To report a vulnerability, see [SECURITY.md](../SECURITY.md).
+- General-purpose vulnerability scanning: This utility is not a substitute for comprehensive SAST tools and does not detect vulnerabilities unrelated to the specified messaging reliability rules.
