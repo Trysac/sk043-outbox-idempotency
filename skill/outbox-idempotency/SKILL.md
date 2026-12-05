@@ -1,6 +1,8 @@
 ---
 name: outbox-idempotency
 description: "Review messaging code and config for the transactional outbox, idempotent consumers, retries, DLQ and offset commits (Kafka and similar). Works on Kotlin/Java sources and properties files."
+metadata:
+  version: "1.0.0"
 ---
 
 # Outbox & Idempotency Messaging Reviewer (Lite)
@@ -11,6 +13,14 @@ Activate this skill when the user asks to:
 - Review a Kafka or RabbitMQ producer or consumer for duplicate messages or lost events.
 - Inspect `@KafkaListener`, `KafkaProducer`, or `enable.auto.commit` settings.
 - Check methods that write to a database and call `send` in the same function.
+
+## When NOT to use
+
+- Payment and webhook handlers: use webhook-payment-idempotency-review.
+- Timeouts and retries on synchronous calls: use resilience-review.
+- Consumer code outside Kotlin and Java: the scan reads Kotlin/Java sources and properties files only.
+- Broker sizing, partitions and cluster operations: this review covers application code and client config, not the broker.
+- Schema changes for the outbox table: use zero-downtime-migrations.
 
 ## Agent Flow
 
